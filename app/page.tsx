@@ -1,4 +1,4 @@
-import Image from "next/image";
+const assetBasePath = process.env.GITHUB_ACTIONS === "true" ? "/moneypiggy-safe-reward" : "";
 
 const cashSteps = [
   {
@@ -128,12 +128,11 @@ export default function Home() {
               <p className="text-sm font-extrabold text-[#7a5307]">누락 확인 시</p>
               <p className="mt-1 text-2xl font-black">+ 1,000원</p>
             </div>
-            <Image
-              src="/safe-reward-hero.png"
+            <img
+              src={`${assetBasePath}/safe-reward-hero.png`}
               alt="돈이돼지 안심 보상제를 표현한 스마트폰, 방패, 돼지 저금통 이미지"
               width={1536}
               height={1024}
-              priority
               className="w-full rounded-lg object-cover shadow-[0_24px_70px_rgba(92,61,12,0.18)]"
             />
           </div>
