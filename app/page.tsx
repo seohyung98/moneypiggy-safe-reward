@@ -1,87 +1,89 @@
+import Image from "next/image";
+
 const assetBasePath = process.env.GITHUB_ACTIONS === "true" ? "/moneypiggy-safe-reward" : "";
+
+const protections = [
+  {
+    title: "출금이 빠진 것 같을 때",
+    description:
+      "신청 계좌, 요청 시간, 처리 상태를 하나씩 확인해요. 돈이돼지 실수로 누락된 게 맞다면 빠진 금액과 1,000원을 같이 챙겨드려요.",
+  },
+  {
+    title: "게임미션 보상이 안 보일 때",
+    description:
+      "참여 기록과 미션 조건을 기준으로 확인해요. 미션마다 기준이 다르니, 헷갈리는 부분은 저희가 같이 짚어볼게요.",
+  },
+  {
+    title: "정상 지급인지 확인하고 싶을 때",
+    description:
+      "이미 처리된 건도 다시 볼 수 있어요. 필요한 경우 송금 확인증으로 결과를 더 분명하게 확인할 수 있습니다.",
+  },
+];
 
 const cashSteps = [
   {
-    title: "출금 내역 접수",
-    description:
-      "유저님이 확인을 요청한 출금 건의 신청 계좌, 요청 일시, 처리 상태를 시스템 기록과 함께 확인합니다.",
+    title: "요청 내역을 먼저 봐요",
+    description: "출금 신청 계좌, 요청 시간, 처리 상태를 시스템 기록과 맞춰봅니다.",
   },
   {
-    title: "송금 기록 대조",
-    description:
-      "누락 여부를 은행 송금 결과와 대조해 정상 송금, 확인증 발급, 누락 보상 여부를 구분합니다.",
+    title: "송금 기록까지 대조해요",
+    description: "은행 송금 결과와 비교해서 정상 송금인지, 누락인지 확인합니다.",
   },
   {
-    title: "결과 안내 및 지급",
-    description:
-      "누락이 확인되면 누락 금액은 신청 계좌로, 보상금 1,000원은 돈이돼지 머니로 지급합니다.",
+    title: "결과를 안내하고 지급해요",
+    description: "누락이 맞다면 빠진 금액은 계좌로, 1,000원 보상은 돈이돼지 머니로 드려요.",
   },
 ];
 
-const rewardTypes = [
+const reportLinks = [
   {
-    label: "현금 출금",
-    title: "송금 누락이 확인되면 누락 금액과 1,000원 보상",
-    body: "돈이돼지는 모든 출금 건을 시스템으로 관리합니다. 다만 재확인이 필요한 유저님을 위해 출금 결과를 검토하고, 필요 시 송금 확인증을 발급합니다.",
-    points: ["출금 처리 기록 검토", "은행 송금 확인증 발급 가능", "당사 실수 확인 시 보상 지급"],
+    label: "현금 출금 확인",
+    href: "#cash",
   },
   {
-    label: "게임미션",
-    title: "게임 참여 리워드도 안심하고 확인",
-    body: "게임미션 참여 후 보상 지급 상태가 궁금할 때, 미션 조건과 참여 기록을 기준으로 보상 가능 여부를 확인합니다.",
-    points: ["미션 조건 충족 여부 확인", "참여 기록 기준 검토", "카카오 채널 안내 연동"],
-  },
-];
-
-const cashOutcomes = [
-  {
-    title: "돈이돼지 측 실수로 송금 누락",
-    amount: "누락 금액 + 1,000원",
-    description:
-      "사유를 불문하고 누락 사실이 확인되면 누락 금액은 신청 계좌로, 보상금 1,000원은 돈이돼지 머니로 지급합니다.",
-    tone: "bg-[#fff6d9] border-[#f5d77b]",
+    label: "게임미션 확인",
+    href: "#mission",
   },
   {
-    title: "정상 송금 확인 및 확인증 발급",
-    amount: "수수료 1,000원 차감",
-    description:
-      "이미 정상 송금이 완료된 건에 대해 은행 송금 확인증 발급이 필요한 경우, 유저님의 돈돼 머니에서 1,000원이 자동 차감됩니다.",
-    tone: "bg-white border-[#eadfcd]",
+    label: "카카오톡 문의",
+    href: "https://pf.kakao.com/_eQeKn/113705760",
+    external: true,
   },
 ];
 
-const notices = [
-  "현금 출금 안심보상제는 출금 요청 정보와 실제 송금 기록을 기준으로 검토됩니다.",
-  "송금 확인증 발급 수수료는 정상 송금 완료 건에 한해 적용됩니다.",
-  "게임미션 보상 검토는 각 미션의 참여 조건, 완료 기준, 지급 정책을 함께 확인합니다.",
+const notes = [
+  "현금 출금은 요청 정보와 실제 송금 기록을 기준으로 확인해요.",
+  "정상 송금 건의 송금 확인증 발급에는 1,000원 수수료가 차감될 수 있어요.",
+  "게임미션은 미션 조건, 참여 기록, 지급 정책을 함께 확인한 뒤 안내해요.",
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#fffaf0] text-[#20170f]">
-      <header className="sticky top-0 z-30 border-b border-[#f1dfb5]/80 bg-[#fffaf0]/90 backdrop-blur">
+    <main className="min-h-screen bg-white text-[#191f28]">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-[#edf0f3] bg-white/85 backdrop-blur-xl">
         <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-6">
-          <a className="flex items-center gap-2" href="#top" aria-label="돈이돼지 안심 보상제 홈">
-            <span className="grid size-9 place-items-center rounded-full bg-[#ffc928] text-lg font-black text-[#5b3900]">
+          <a className="flex items-center gap-2.5" href="#top" aria-label="돈이돼지 안심 보상제 홈">
+            <span className="grid size-9 place-items-center rounded-full bg-[#ffc83d] text-sm font-black text-[#3d2a00]">
               돈
             </span>
-            <span className="text-base font-extrabold tracking-normal">돈이돼지</span>
+            <span className="text-[15px] font-extrabold">돈이돼지</span>
           </a>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-1 sm:gap-2">
             <a
-              className="hidden rounded-full px-4 py-2 text-sm font-bold text-[#6b4b16] transition hover:bg-[#fff0bf] sm:inline-flex"
+              className="hidden rounded-full px-4 py-2 text-sm font-bold text-[#4e5968] transition hover:bg-[#f2f4f6] sm:inline-flex"
               href="#cash"
             >
-              현금 출금
+              출금
             </a>
             <a
-              className="hidden rounded-full px-4 py-2 text-sm font-bold text-[#6b4b16] transition hover:bg-[#fff0bf] sm:inline-flex"
+              className="hidden rounded-full px-4 py-2 text-sm font-bold text-[#4e5968] transition hover:bg-[#f2f4f6] sm:inline-flex"
               href="#mission"
             >
               게임미션
             </a>
             <a
-              className="rounded-full bg-[#20170f] px-4 py-2 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#4a341d]"
+              className="rounded-full bg-[#191f28] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#333d4b]"
               href="https://pf.kakao.com/_eQeKn/113705760"
               target="_blank"
               rel="noreferrer"
@@ -92,151 +94,143 @@ export default function Home() {
         </nav>
       </header>
 
-      <section id="top" className="border-b border-[#f3e3bf] bg-[#fffaf0]">
-        <div className="mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-6xl items-center gap-8 px-5 py-10 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:py-14">
+      <section id="top" className="overflow-hidden bg-[#f9fafb] pt-16">
+        <div className="mx-auto grid min-h-[calc(76svh-4rem)] w-full max-w-6xl items-center gap-8 px-5 pb-8 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[0.92fr_1.08fr]">
           <div className="max-w-2xl">
-            <p className="mb-5 inline-flex rounded-full border border-[#f2d77f] bg-white px-4 py-2 text-sm font-extrabold text-[#7a5307]">
-              출금부터 게임미션까지, 확인이 필요할 때
-            </p>
-            <h1 className="text-[clamp(2.7rem,7vw,5.9rem)] font-black leading-[0.98] tracking-normal text-[#20170f]">
+            <p className="text-lg font-bold leading-8 text-[#4e5968]">보상이 잘 들어왔는지 걱정될 때</p>
+            <h1 className="mt-4 text-[clamp(3.3rem,8vw,6.8rem)] font-black leading-[0.95] tracking-normal text-[#191f28]">
               돈이돼지
               <br />
               안심 보상제
             </h1>
-            <p className="mt-6 max-w-xl text-lg font-semibold leading-8 text-[#6a5744] sm:text-xl sm:leading-9">
-              보상이 제대로 지급됐는지 궁금한 순간, 돈이돼지가 기록을 확인하고 결과를 안내합니다.
-              당사 실수로 누락이 확인되면 사과의 마음을 담아 보상까지 지급합니다.
+            <p className="mt-7 max-w-xl text-xl font-semibold leading-9 text-[#4e5968] sm:text-2xl sm:leading-10">
+              출금이나 게임미션 보상이 이상해 보이면 그냥 넘기지 마세요. 기록을 다시 확인하고,
+              저희 실수가 맞다면 빠진 금액과 보상까지 챙겨드릴게요.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a
-                href="#cash"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#ffc928] px-6 text-base font-black text-[#342200] shadow-[0_12px_24px_rgba(227,162,0,0.22)] transition hover:bg-[#ffbb0f]"
+                href="#report"
+                className="inline-flex min-h-13 items-center justify-center rounded-full bg-[#3182f6] px-7 text-base font-extrabold text-white shadow-[0_16px_32px_rgba(49,130,246,0.22)] transition hover:bg-[#1b64da]"
               >
-                현금 출금 보상 보기
+                확인 요청하기
               </a>
               <a
-                href="#mission"
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#dcc799] bg-white px-6 text-base font-black text-[#342200] transition hover:bg-[#fff2c4]"
+                href="#cash"
+                className="inline-flex min-h-13 items-center justify-center rounded-full bg-white px-7 text-base font-extrabold text-[#333d4b] ring-1 ring-[#dfe3e8] transition hover:bg-[#f2f4f6]"
               >
-                게임미션 보상 보기
+                보상 기준 보기
               </a>
             </div>
           </div>
 
           <div className="relative">
-            <div className="absolute -left-4 top-10 hidden rounded-lg bg-white px-5 py-4 shadow-[0_18px_45px_rgba(107,75,22,0.13)] sm:block">
-              <p className="text-sm font-extrabold text-[#7a5307]">누락 확인 시</p>
-              <p className="mt-1 text-2xl font-black">+ 1,000원</p>
+            <div className="absolute left-4 top-4 z-10 hidden rounded-[8px] bg-white px-5 py-4 shadow-[0_18px_50px_rgba(25,31,40,0.12)] sm:block">
+              <p className="text-sm font-extrabold text-[#6b7684]">누락 확인 시</p>
+              <p className="mt-1 text-2xl font-black text-[#191f28]">빠진 금액 + 1,000원</p>
             </div>
-            <img
+            <Image
               src={`${assetBasePath}/safe-reward-hero.png`}
-              alt="돈이돼지 안심 보상제를 표현한 스마트폰, 방패, 돼지 저금통 이미지"
+              alt="돈이돼지 안심 보상제를 표현한 스마트폰과 보상 이미지"
               width={1536}
               height={1024}
-              className="w-full rounded-lg object-cover shadow-[0_24px_70px_rgba(92,61,12,0.18)]"
+              className="w-full rounded-[8px] object-cover shadow-[0_28px_90px_rgba(25,31,40,0.14)]"
             />
           </div>
         </div>
       </section>
 
-      <section className="bg-white py-16 sm:py-20">
+      <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-black text-[#b17600]">두 가지 안심 보상</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">
-              보상 확인이 필요한 상황을 나누어 더 정확하게 봅니다.
+            <p className="text-base font-extrabold text-[#3182f6]">안전한 시스템에 안심을 더해요</p>
+            <h2 className="mt-4 text-4xl font-black leading-tight text-[#191f28] sm:text-6xl">
+              보상 문제는 혼자 확인하기 어렵잖아요.
             </h2>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {rewardTypes.map((item) => (
-              <article key={item.label} className="rounded-lg border border-[#eadfcd] bg-[#fffdf7] p-6 sm:p-8">
-                <span className="inline-flex rounded-full bg-[#ffecaa] px-3 py-1 text-sm font-black text-[#7a5307]">
-                  {item.label}
-                </span>
-                <h3 className="mt-5 text-2xl font-black leading-tight">{item.title}</h3>
-                <p className="mt-4 text-base font-medium leading-7 text-[#6a5744]">{item.body}</p>
-                <ul className="mt-6 grid gap-3">
-                  {item.points.map((point) => (
-                    <li key={point} className="flex items-center gap-3 text-sm font-extrabold text-[#4a392b]">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#ffc928] text-xs text-[#4a3000]">
-                        ✓
-                      </span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="cash" className="bg-[#fff4d2] py-16 sm:py-20">
-        <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <p className="text-sm font-black text-[#9b6500]">현금 출금 안심보상제</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">
-                송금 누락 여부를 기록으로 확인합니다.
-              </h2>
-              <p className="mt-5 text-lg font-semibold leading-8 text-[#6a5744]">
-                돈이돼지는 모든 출금 건을 누락 없이 시스템적으로 관리합니다. 그래도 확인이
-                필요한 유저님을 위해 안심보상제를 운영하며, 요청 시 송금 확인증을 발급할 수 있습니다.
-              </p>
-            </div>
-            <div className="grid gap-4">
-              {cashSteps.map((step, index) => (
-                <article key={step.title} className="flex gap-4 rounded-lg bg-white p-5 shadow-sm">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#20170f] text-sm font-black text-white">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-lg font-black">{step.title}</h3>
-                    <p className="mt-2 text-sm font-medium leading-6 text-[#6a5744]">{step.description}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {cashOutcomes.map((outcome) => (
-              <article key={outcome.title} className={`rounded-lg border p-6 sm:p-8 ${outcome.tone}`}>
-                <h3 className="text-xl font-black">{outcome.title}</h3>
-                <p className="mt-4 text-3xl font-black text-[#8a5900] sm:text-4xl">{outcome.amount}</p>
-                <p className="mt-4 text-base font-semibold leading-7 text-[#5f4d3b]">{outcome.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="mission" className="bg-white py-16 sm:py-20">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[1fr_0.8fr]">
-          <div>
-            <p className="text-sm font-black text-[#b17600]">게임미션 안심보상제</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">
-              미션 보상도 참여 기록을 기준으로 확인합니다.
-            </h2>
-            <p className="mt-5 text-lg font-semibold leading-8 text-[#6a5744]">
-              게임미션 완료 후 리워드 지급 여부가 궁금하다면 안내 페이지에서 조건과 접수 방법을 확인할 수 있습니다.
-              미션별 조건이 다르기 때문에 참여 기록과 완료 기준을 함께 검토합니다.
+            <p className="mt-6 text-xl font-semibold leading-9 text-[#4e5968]">
+              그래서 돈이돼지는 기록을 다시 보고, 필요한 경우 결과까지 안내하는 안심 보상제를 운영해요.
+              복잡한 말보다 중요한 건 하나예요. 문제가 있으면 저희가 같이 확인한다는 것.
             </p>
-            <a
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-[#ffc928] px-6 text-base font-black text-[#342200] shadow-[0_12px_24px_rgba(227,162,0,0.18)] transition hover:bg-[#ffbb0f]"
-              href="https://pf.kakao.com/_eQeKn/113705760"
-              target="_blank"
-              rel="noreferrer"
-            >
-              게임미션 안내 확인하기
-            </a>
           </div>
-          <div className="rounded-lg border border-[#eadfcd] bg-[#fffdf7] p-6 sm:p-8">
-            <p className="text-sm font-black text-[#9b6500]">확인 기준</p>
-            <ul className="mt-5 grid gap-4">
-              {["미션 참여 계정과 기록", "완료 조건 충족 여부", "보상 지급 예정 또는 처리 상태"].map((item) => (
-                <li key={item} className="flex items-center gap-3 text-base font-extrabold">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#ffecaa] text-[#7a5307]">
+
+          <div className="mt-14 grid gap-4 md:grid-cols-3">
+            {protections.map((item) => (
+              <article key={item.title} className="rounded-[8px] bg-[#f9fafb] p-6 sm:p-7">
+                <div className="mb-7 grid size-12 place-items-center rounded-full bg-white text-xl font-black text-[#3182f6] shadow-sm">
+                  ✓
+                </div>
+                <h3 className="text-2xl font-black leading-tight text-[#191f28]">{item.title}</h3>
+                <p className="mt-4 text-base font-semibold leading-7 text-[#4e5968]">{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="cash" className="bg-[#f2f4f6] py-20 sm:py-28">
+        <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-[0.82fr_1.18fr]">
+          <div>
+            <p className="text-base font-extrabold text-[#3182f6]">현금 출금 안심보상제</p>
+            <h2 className="mt-4 text-4xl font-black leading-tight text-[#191f28] sm:text-6xl">
+              출금 내역부터 송금 기록까지 다시 봅니다.
+            </h2>
+            <p className="mt-6 text-xl font-semibold leading-9 text-[#4e5968]">
+              “혹시 출금이 안 된 건가?” 싶을 때 바로 확인 요청해 주세요. 정상 송금이면 확인증으로,
+              누락이면 보상으로 분명하게 안내할게요.
+            </p>
+          </div>
+
+          <div className="grid gap-3">
+            {cashSteps.map((step, index) => (
+              <article key={step.title} className="flex gap-5 rounded-[8px] bg-white p-6 shadow-sm">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#191f28] text-sm font-black text-white">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="text-xl font-black text-[#191f28]">{step.title}</h3>
+                  <p className="mt-2 text-base font-semibold leading-7 text-[#4e5968]">{step.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="mx-auto mt-12 grid w-full max-w-6xl gap-4 px-5 sm:px-6 md:grid-cols-2">
+          <article className="rounded-[8px] bg-white p-7 shadow-sm sm:p-8">
+            <p className="text-sm font-extrabold text-[#3182f6]">누락이 맞다면</p>
+            <h3 className="mt-3 text-3xl font-black leading-tight text-[#191f28]">빠진 금액 + 1,000원</h3>
+            <p className="mt-4 text-base font-semibold leading-7 text-[#4e5968]">
+              돈이돼지 실수로 송금이 빠진 게 확인되면, 빠진 금액은 신청 계좌로 보내고 1,000원은 돈이돼지 머니로 드려요.
+            </p>
+          </article>
+          <article className="rounded-[8px] bg-white p-7 shadow-sm sm:p-8">
+            <p className="text-sm font-extrabold text-[#6b7684]">정상 송금이었다면</p>
+            <h3 className="mt-3 text-3xl font-black leading-tight text-[#191f28]">송금 확인증 발급</h3>
+            <p className="mt-4 text-base font-semibold leading-7 text-[#4e5968]">
+              이미 정상 송금된 건은 확인증으로 결과를 확인할 수 있어요. 이 경우 발급 수수료 1,000원이 차감될 수 있습니다.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="mission" className="bg-white py-20 sm:py-28">
+        <div className="mx-auto grid w-full max-w-6xl items-start gap-12 px-5 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-base font-extrabold text-[#3182f6]">게임미션 안심보상제</p>
+            <h2 className="mt-4 text-4xl font-black leading-tight text-[#191f28] sm:text-6xl">
+              게임 보상도 기준에 맞춰 확인해요.
+            </h2>
+            <p className="mt-6 text-xl font-semibold leading-9 text-[#4e5968]">
+              게임미션은 게임마다 완료 조건과 지급 시간이 달라요. 보상이 안 보이면 참여 기록,
+              완료 조건, 지급 상태를 같이 확인한 뒤 안내해드릴게요.
+            </p>
+          </div>
+
+          <div className="rounded-[8px] bg-[#f9fafb] p-7 sm:p-8">
+            <h3 className="text-2xl font-black text-[#191f28]">이런 기준으로 봐요</h3>
+            <ul className="mt-7 grid gap-5">
+              {["미션 참여 계정과 기록", "게임별 완료 조건", "보상 지급 예정 또는 처리 상태"].map((item) => (
+                <li key={item} className="flex items-center gap-4 text-lg font-extrabold text-[#333d4b]">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#3182f6] shadow-sm">
                     ✓
                   </span>
                   <span>{item}</span>
@@ -247,28 +241,53 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-[#20170f] py-16 text-white sm:py-20">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[0.8fr_1fr]">
+      <section id="report" className="bg-[#191f28] py-20 text-white sm:py-28">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <p className="text-sm font-black text-[#ffc928]">꼭 확인해 주세요</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">
-              정확한 검토를 위해 기준이 필요합니다.
+            <p className="text-base font-extrabold text-[#8eb8ff]">어디로 문의하면 될까요?</p>
+            <h2 className="mt-4 text-4xl font-black leading-tight sm:text-6xl">
+              확인이 필요하면 바로 알려주세요.
             </h2>
+            <p className="mt-6 text-xl font-semibold leading-9 text-[#d1d6db]">
+              혼자 캡처 뒤지고 고민하지 않으셔도 돼요. 어떤 보상인지 선택하고,
+              필요한 정보만 보내주시면 저희가 기록부터 확인할게요.
+            </p>
           </div>
-          <ul className="grid gap-3">
-            {notices.map((notice) => (
-              <li key={notice} className="rounded-lg border border-white/10 bg-white/[0.08] p-5 text-base font-semibold leading-7 text-[#fff2d0]">
-                {notice}
+
+          <div className="grid gap-3">
+            {reportLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noreferrer" : undefined}
+                className="flex min-h-16 items-center justify-between rounded-[8px] bg-white px-6 text-lg font-black text-[#191f28] transition hover:bg-[#f2f4f6]"
+              >
+                <span>{item.label}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
+          <h2 className="text-3xl font-black text-[#191f28]">꼭 확인해 주세요</h2>
+          <ul className="mt-7 grid gap-3">
+            {notes.map((note) => (
+              <li key={note} className="rounded-[8px] bg-[#f9fafb] p-5 text-base font-semibold leading-7 text-[#4e5968]">
+                {note}
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <footer className="bg-[#fffaf0] px-5 py-10 sm:px-6">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 border-t border-[#eadfcd] pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-bold text-[#6a5744]">돈이돼지 안심 보상제</p>
-          <a className="text-sm font-black text-[#4a3000] underline underline-offset-4" href="#top">
+      <footer className="border-t border-[#edf0f3] bg-white px-5 py-10 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-bold text-[#6b7684]">돈이돼지 안심 보상제</p>
+          <a className="text-sm font-black text-[#333d4b] underline underline-offset-4" href="#top">
             맨 위로
           </a>
         </div>

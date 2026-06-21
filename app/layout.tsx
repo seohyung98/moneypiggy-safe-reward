@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "돈이돼지 안심 보상제",
+  title: "돈이돼지 안심보상제",
   description:
-    "돈이돼지 현금 출금 및 게임미션 보상 확인을 위한 안심 보상제 안내 페이지입니다.",
+    "열심히 모은 머니, 돈이돼지가 끝까지 책임질게요. 돈이돼지 안심보상제를 소개합니다.",
 };
 
 export default function RootLayout({
